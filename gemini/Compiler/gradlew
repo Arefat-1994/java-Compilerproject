@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+set -e
+GRADLE_VERSION=8.5
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+GRADLE_DIR="$SCRIPT_DIR/.gradle/gradle-$GRADLE_VERSION"
+
+if [ ! -x "$GRADLE_DIR/bin/gradle" ]; then
+  echo "Downloading Gradle $GRADLE_VERSION..."
+  TMPZIP="/tmp/gradle_$GRADLE_VERSION.zip"
+  curl -sSfL "https://services.gradle.org/distributions/gradle-$GRADLE_VERSION-bin.zip" -o "$TMPZIP"
+  mkdir -p "$SCRIPT_DIR/.gradle"
+  unzip -oq "$TMPZIP" -d "$SCRIPT_DIR/.gradle"
+  rm -f "$TMPZIP"
+fi
+
+exec "$GRADLE_DIR/bin/gradle" "$@"
+#!/usr/bin/env bash
+set -euo pipefail
+GRADLE_VERSION=8.5
+DIR="$(cd "$(dirname "$0")" && pwd)"
+GRADLE_DIR="$DIR/.gradle/gradle-$GRADLE_VERSION"
+
+if [ ! -x "$GRADLE_DIR/bin/gradle" ]; then
+  echo "Downloading Gradle $GRADLE_VERSION..."
+  mkdir -p "$DIR/.gradle"
+  TMPZIP="$DIR/.gradle/gradle.zip"
+  if command -v curl >/dev/null 2>&1; then
+    curl -L -o "$TMPZIP" "https://services.gradle.org/distributions/gradle-$GRADLE_VERSION-bin.zip"
+  else
+    wget -O "$TMPZIP" "https://services.gradle.org/distributions/gradle-$GRADLE_VERSION-bin.zip"
+  fi
+  unzip -q "$TMPZIP" -d "$DIR/.gradle"
+  rm -f "$TMPZIP"
+fi
+
+exec "$GRADLE_DIR/bin/gradle" "$@"
